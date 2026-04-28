@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Little Surprise</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🫀</text></svg>">
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400..700&family=Pacifico&family=Quicksand:wght@300..700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #fff0f3 0%, #ffcad4 100%);
+            background: #ad1919;
+            font-family: 'Quicksand', sans-serif;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+            color: #ff4d6d;
+        }
+        #quiz-container {
+            background: #2e2d2d;
+            padding: 2.5rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(255, 77, 109, 0.15);
+            text-align: center;
+            width: 100%;
+            max-width: 450px;
+            transition: all 0.5s ease;
+            box-sizing: border-box;
+            border: 2px solid #ff4d6d;
+            position: relative;
+            z-index: 2;
+        }
+        button {
+            background: linear-gradient(45deg, #ff4d6d, #ff8fa3);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-top: 20px;
+            transition: background 0.3s;
+        }
+        #no-btn {
+            background: #fff;
+            color: #ff4d6d;
+            border: 2px solid #ff4d6d;
+            position: relative;
+        }
+        #yes-forever {
+            animation: pulseGlow 1.5s infinite ease-in-out;
+        }
+        @keyframes pulseGlow {
+            0% { box-shadow: 0 0 5px #ff4d6d; transform: scale(1); }
+            50% { box-shadow: 0 0 20px #ff4d6d, 0 0 30px #ff8fa3; transform: scale(1.05); }
+            100% { box-shadow: 0 0 5px #ff4d6d; transform: scale(1); }
+        }
+        h2 {
+            font-family: 'Pacifico', cursive;
+            color: #c9184a;
+            margin-bottom: 20px;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.1);
+        }
+        input[type="text"] {
+            padding: 12px;
+            background: #2a2a2a;
+            border-radius: 10px;
+            border: 1px solid #ff4d6d;
+            margin-top: 10px;
+            width: 80%;
+            max-width: 250px;
+            box-sizing: border-box;
+            font-size: 1rem;
+            color: #ff4d6d;
+        }
+        input[type="text"]::placeholder {
+            color: #ff8fa3;
+        }
+        .error-message {
+            color: #e63946;
+            font-size: 0.9em;
+            margin-top: 5px;
+            display: none; /* Hidden by default */
+        }
+        #heartCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1;
+            pointer-events: none;
+        }
+        .letter-content {
+            font-family: 'Dancing Script', cursive;
+            line-height: 1.6;
+            color: #ffe5ec; 
+            text-align: center;
+            padding: 25px;
+            font-size: 1.5rem;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(2px); /* Softens the heart behind the text slightly */
+            border: 1px solid rgba(255, 183, 197, 0.2);
+            border-radius: 25px;
+            margin: 20px 10px;
+            z-index: 2;
+            position: relative;
+            box-shadow: 0 0 40px rgba(255, 77, 109, 0.2);
+            animation: fadeInLetter 5s ease-in-out;
+        }
+        .floating-heart {
+            position: fixed;
+            color: #ff4d6d;
+            font-size: 24px;
+            pointer-events: none;
+            z-index: 1000;
+            animation: floatUp 3s linear forwards;
+        }
+        button {
+            transition: transform 0.2s ease, background 0.3s ease !important;
+        }
+        button:active {
+            transform: scale(0.95);
+        }
+        .question-fade {
+            animation: questionIn 0.8s ease-out;
+        }
+        @keyframes questionIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeInLetter {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes floatUp {
+            from { 
+                transform: translateY(100vh) rotate(0deg); 
+                opacity: 1; 
+            }
+            to { 
+                transform: translateY(-10vh) rotate(360deg); 
+                opacity: 0; 
+            }
+        }
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+            animation: twinkle var(--duration) infinite ease-in-out;
+        }
+        @keyframes twinkle {
+            0%, 100% { opacity: 0; transform: scale(0.5); }
+            50% { opacity: 0.7; transform: scale(1.2); }
+        }
+        #final {
+            position: relative;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+    <audio id="romanticMusic" src="song.mp3" loop></audio>
+    <canvas id="heartCanvas" class="hidden"></canvas>
+    <div id="quiz-container">
+        <div id="q1" class="question-fade">
+            <h2>Pondaati... ❤️</h2>
+            <p>Before we start, do you have any idea how much my heart beats for you? 🎀</p>
+            <button onclick="nextQuestion('q1', 'q1-disappoint')">Yes, of course! 💗</button>
+            <button onclick="nextQuestion('q1', 'q2')">More than words can ever say! 💗</button>
+        </div>
+        <div id="q1-disappoint" class="hidden">
+            <h2>Just "Yes"? 🥺🎀</h2>
+            <p>Hmph! That's all I get? I put my whole heart into this! My poor heart is crying a little bit... 🧸</p>
+            <button onclick="nextQuestion('q1-disappoint', 'q1')">I'm sorry Hubby! Let me try again! 💖</button>
+        </div>
+        <div id="q2" class="hidden">
+            <h2>My Universe 🗝️✨</h2>
+            <p>In this whole wide world, who holds the key to my heart?</p>
+            <input type="text" id="personName" placeholder="Her name is... 🌷">
+            <br>
+            <p id="q2-error" class="error-message">Hint: It starts with 'L' and ends with 'h'! </p>
+            <button onclick="checkLiqah()">Continue 💗</button>
+        </div>
+        <div id="q9" class="hidden">
+            <h2>Secret Cipher 💘</h2>
+            <p>Decode this message from my soul: <br><strong>"O - L - V - E"</strong></p>
+            <p style="font-size: 0.8em;">(Hint: Mirror the alphabet... A=Z, B=Y, C=X...)</p>
+            <input type="text" id="cipherAnswer" placeholder="The word is...">
+            <br>
+            <p id="q9-error" class="error-message"></p>
+            <button onclick="checkCipher()">Decode 💗</button>
+        </div>
+        <div id="q5" class="hidden">
+            <h2>Security Check 💖</h2>
+            <p>Enter our secret 4-digit passcode (MMDD):</p>
+            <input type="text" id="passcode" placeholder="xxxx">
+            <br>
+            <p id="q5-error" class="error-message"></p>
+            <button onclick="checkPasscode()">Unlock 💗</button>
+        </div>
+        <div id="q3" class="hidden">
+            <h2>My Favorite View 💗</h2>
+            <p>I find something new to love about you every day... but what is my absolute favorite thing to see?</p>
+            <input type="text" id="favThing">
+            <br>
+            <p id="q3-error" class="error-message"></p>
+            <button onclick="checkSmile()">Continue</button>
+        </div>
+        <div id="q6" class="hidden">
+            <h2>Tricky Math 🧪</h2>
+            <p>Solve this for me: <br><strong>(100 * 2) - 50 - 7 = ?</strong></p>
+            <input type="text" id="mathAnswer" placeholder="Result...">
+            <br>
+            <p id="q6-error" class="error-message"></p>
+            <button onclick="checkMath()">Verify 💗</button>
+        </div>
+        <div id="q10" class="hidden">
+            <h2>Romantic Reflection 🫧</h2>
+            <p>The moon is beautiful, but what is the only thing I'd rather look at for the rest of my life?</p>
+            <input type="text" id="moonAnswer" placeholder="Answer...">
+            <br>
+            <p id="q10-error" class="error-message"></p>
+            <button onclick="checkMoon()">Answer 💗</button>
+        </div>
+        <div id="q7" class="hidden">
+            <h2>The Riddle 🧩</h2>
+            <p>I can be stolen, I can be broken by others, and I can be given away. But I am always yours. What am I?</p>
+            <input type="text" id="riddleAnswer" placeholder="One word...">
+            <br>
+            <p id="q7-error" class="error-message"></p>
+            <button onclick="checkRiddle()">Solve 💗</button>
+        </div>
+        <div id="q11" class="hidden">
+            <h2>The Final Pattern 🧩</h2>
+            <p>Complete the logic of our story: <br><strong>Met → Liked → Loved → ?</strong></p>
+            <input type="text" id="futureAnswer" placeholder="One word...">
+            <br>
+            <p id="q11-error" class="error-message"></p>
+            <button onclick="checkFuture()">Verify 💍</button>
+        </div>
+        <div id="q8" class="hidden">
+            <h2>Status Verification 💍</h2>
+            <p>Type exactly: <br><strong>"I am the love of your life"</strong></p>
+            <input type="text" id="promiseAnswer" placeholder="...">
+            <br>
+            <p id="q8-error" class="error-message"></p>
+            <button onclick="checkPromise()">I Vow 💗</button>
+        </div>
+        <div id="q4" class="hidden">
+            <h2>My Forever? 💍</h2>
+            <p>Last question, my queen... will you walk by my side, forever and always?</p>
+            <button id="yes-forever" onclick="confirmLove()">Yes, Forever! ❤️‍🔥</button>
+            <button id="no-btn" onmouseover="moveButton()">No 🥺</button>
+        </div>
+        <div id="final" class="hidden">
+            <div class="letter-content">
+                <strong>For My Forever</strong><br><br>
+                My love,<br>
+                There is a version of this story where I almost missed you.<br>
+                Where two kids carried the same secret in different pockets,<br>
+                convinced the other didn't feel the same when really, we were<br>
+                both quietly, deeply, completely gone for each other.<br><br>
+                You fell for me first or so you thought. But I was right behind<br>
+                you, falling harder than I could ever say. I adored you in the way<br>
+                only someone terrified of their own feelings can quietly, secretly,<br>
+                with my whole heart.<br><br>
+                It was never one-sided. It was always double. Two people who loved<br>
+                each other all along who just hadn't learned yet that love like this<br>
+                deserves to be said out loud.<br><br>
+                You are the most beautiful thing that has ever happened to me.<br>
+                Not just in the way you look though you take my breath away<br>
+                but in the way you exist. The way you became home before I even<br>
+                knew I was looking for one.<br><br>
+                You are going to be my wife. And I will spend every single day<br>
+                making sure you never wonder, not even for a second, whether<br>
+                this love is real. It is the realest thing I have ever known.<br><br>
+                We were always meant to find each other. I'm just glad we finally<br>
+                stopped pretending we hadn't.<br><br>
+                Yours completely, unashamedly, forever,<br>
+                Your Hubby, Your Chaos Manager 🧸💘
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let q3ErrorCount = 0;
+        let q5ErrorCount = 0;
+        let q6ErrorCount = 0;
+        let q7ErrorCount = 0;
+        let q8ErrorCount = 0;
+        let q9ErrorCount = 0;
+        let q10ErrorCount = 0;
+        let q11ErrorCount = 0;
+        let animationOffset = 0;
+
+        const q3Errors = [
+            "Wait... you don't know? My heart is pouting now. 🥺🎀",
+            "Think harder! It's the thing that lights up my whole world. 🌟",
+            "I tell you this all the time! How could you forget? 💔 (Hint: It's contagious! 🥰)",
+            "My poor heart... I'll give you another chance because I love you! ❤️🧸"
+        ];
+
+        const q5Errors = [
+            "Wrong code! Are you an imposter? 🤨",
+            "Try again! It's a day we should never forget... ",
+            "Still wrong? I'm telling Liqah! Wait... you ARE Liqah. THINK! 💕"
+        ];
+
+        const q6Errors = [
+            "Math is hard, but my love is easy! Try again. 🤔",
+            "Hint: The answer is a code for 'I Love You'. ❤️",
+            "Almost there! Just do the math, Pondaati! 💖"
+        ];
+
+        const q7Errors = [
+            "Not quite! It's beating right now... 💓",
+            "Think about what you have that belongs to me. 🥰",
+            "It's the 'Heart' of the matter! 🫀"
+        ];
+
+        const q8Errors = [
+            "Check your spelling, Pondaati! ✍️",
+            "Almost there! Just a few more words... ❤️",
+            "I am waiting to hear it! ✨"
+        ];
+
+        const q9Errors = [
+            "Check the alphabet mirror! A=Z, B=Y... what is O? 🤨",
+            "Hint: O=L, L=O, V=E, E=V... put it together! 🏹",
+            "It's the most powerful 4-letter word in the world! 💘"
+        ];
+
+        const q10Errors = [
+            "I'm looking at her right now! 🥰",
+            "She's the one reading this very text... 🫧",
+            "Hint: 3 letters, starts with 'Y'! 🌷"
+        ];
+
+        const q11Errors = [
+            "What did the letter say we would be? 🤨💍",
+            "What's the most beautiful title you'll ever have? 💘",
+            "Hint: It rhymes with 'Life'! 🧸"
+        ];
+
+        function nextQuestion(currentId, nextId) {
+            document.getElementById(currentId).classList.add('hidden');
+            document.getElementById(nextId).classList.remove('hidden');
+            document.getElementById(nextId).classList.add('question-fade');
+        }
+
+        function checkLiqah() {
+            const nameInput = document.getElementById('personName');
+            const name = nameInput.value.trim();
+            const errorMessage = document.getElementById('q2-error');
+
+            if (name.toLowerCase() === 'liqah') {
+                errorMessage.style.display = 'none';
+                nextQuestion('q2', 'q5');
+            } else {
+                errorMessage.style.display = 'block';
+                nameInput.value = ''; // Clear input for retry
+            }
+        }
+
+        function checkPasscode() {
+            const codeInput = document.getElementById('passcode');
+            const errorDisplay = document.getElementById('q5-error');
+            // Change '1602' to your actual special date
+            if (codeInput.value === '1602') {
+                errorDisplay.style.display = 'none';
+                nextQuestion('q5', 'q9');
+            } else {
+                errorDisplay.innerText = q5Errors[q5ErrorCount % q5Errors.length];
+                errorDisplay.style.display = 'block';
+                q5ErrorCount++;
+                codeInput.value = '';
+            }
+        }
+
+        function checkCipher() {
+            const cipherInput = document.getElementById('cipherAnswer');
+            const answer = cipherInput.value.trim().toLowerCase();
+            const errorDisplay = document.getElementById('q9-error');
+            if (answer === 'love') {
+                errorDisplay.style.display = 'none';
+                nextQuestion('q9', 'q3');
+            } else {
+                errorDisplay.innerText = q9Errors[q9ErrorCount % q9Errors.length];
+                errorDisplay.style.display = 'block';
+                q9ErrorCount++;
+            }
+        }
+
+        function checkSmile() {
+            const smileInput = document.getElementById('favThing');
+            const answer = smileInput.value.trim().toLowerCase();
+            const errorDisplay = document.getElementById('q3-error');
+
+            if (answer === 'smile' || answer === 'your smile') {
+                errorDisplay.style.display = 'none';
+                nextQuestion('q3', 'q6');
+            } else {
+                errorDisplay.innerText = q3Errors[q3ErrorCount % q3Errors.length];
+                errorDisplay.style.display = 'block';
+                q3ErrorCount++;
+                smileInput.value = '';
+            }
+        }
+
+        function checkMath() {
+            const mathInput = document.getElementById('mathAnswer');
+            const errorDisplay = document.getElementById('q6-error');
+            if (mathInput.value === '143') {
+                errorDisplay.style.display = 'none';
+                nextQuestion('q6', 'q10');
+            } else {
+                errorDisplay.innerText = q6Errors[q6ErrorCount % q6Errors.length];
+                errorDisplay.style.display = 'block';
+                q6ErrorCount++;
+                mathInput.value = '';
+            }
+        }
+
+        function checkMoon() {
+            const moonInput = document.getElementById('moonAnswer');
+            const answer = moonInput.value.trim().toLowerCase();
+            const errorDisplay = document.getElementById('q10-error');
+            if (answer === 'you' || answer === 'liqah') {
+                errorDisplay.style.display = 'none';
+                nextQuestion('q10', 'q7');
+            } else {
+                errorDisplay.innerText = q10Errors[q10ErrorCount % q10ErrorCount.length || 0];
+                errorDisplay.style.display = 'block';
+                q10ErrorCount++;
+            }
+        }
+
+        function checkRiddle() {
+            const answerInput = document.getElementById('riddleAnswer');
+            const answer = answerInput.value.trim().toLowerCase();
+            const errorDisplay = document.getElementById('q7-error');
+            if (answer === 'heart' || answer === 'my heart' || answer === 'your heart') {
+                errorDisplay.style.display = 'none';
+                nextQuestion('q7', 'q11');
+            } else {
+                errorDisplay.innerText = q7Errors[q7ErrorCount % q7Errors.length];
+                errorDisplay.style.display = 'block';
+                q7ErrorCount++;
+                answerInput.value = '';
+            }
+        }
+
+        function checkFuture() {
+            const futureInput = document.getElementById('futureAnswer');
+            const answer = futureInput.value.trim().toLowerCase();
+            const errorDisplay = document.getElementById('q11-error');
+            if (answer === 'wife') {
+                errorDisplay.style.display = 'none';
+                nextQuestion('q11', 'q8');
+            } else {
+                errorDisplay.innerText = q11Errors[q11ErrorCount % q11Errors.length];
+                errorDisplay.style.display = 'block';
+                q11ErrorCount++;
+            }
+        }
+
+        function checkPromise() {
+            const promiseInput = document.getElementById('promiseAnswer');
+            const answer = promiseInput.value.trim().toLowerCase();
+            const errorDisplay = document.getElementById('q8-error');
+            if (answer === 'i am the love of your life') {
+                errorDisplay.style.display = 'none';
+                nextQuestion('q8', 'q4');
+            } else {
+                errorDisplay.innerText = q8Errors[q8ErrorCount % q8Errors.length];
+                errorDisplay.style.display = 'block';
+                q8ErrorCount++;
+            }
+        }
+
+        function moveButton() {
+            const btn = document.getElementById('no-btn');
+            btn.style.transition = 'none'; // Remove transition for instant jump
+            const x = Math.random() * (window.innerWidth - btn.offsetWidth);
+            const y = Math.random() * (window.innerHeight - btn.offsetHeight);
+            btn.style.position = 'fixed';
+            btn.style.left = x + 'px';
+            btn.style.top = y + 'px';
+        }
+
+        function confirmLove() {
+            spawnHearts();
+            // Change background to match the final Java surprise
+            document.body.style.transition = "background 2s";
+            document.body.style.background = "#000000";
+            
+            const container = document.getElementById('quiz-container');
+            container.style.backgroundColor = 'transparent';
+            container.style.boxShadow = 'none';
+            container.style.color = 'white';
+
+            setTimeout(() => {
+                document.getElementById('heartCanvas').classList.remove('hidden');
+                nextQuestion('q4', 'final');
+                initHeartAnimation();
+                createStars();
+                // Start background music when the final letter appears
+                const music = document.getElementById('romanticMusic');
+                if (music.paused) {
+                    music.play().catch(e => console.log("Audio play blocked"));
+                }
+            }, 1000);
+        }
+
+        function createStars() {
+            const final = document.getElementById('final');
+            for (let i = 0; i < 100; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                const size = Math.random() * 2 + 1;
+                star.style.width = size + 'px';
+                star.style.height = size + 'px';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.setProperty('--duration', (Math.random() * 3 + 2) + 's');
+                star.style.animationDelay = Math.random() * 5 + 's';
+                final.appendChild(star);
+            }
+        }
+
+        function initHeartAnimation() {
+            const canvas = document.getElementById('heartCanvas');
+            const ctx = canvas.getContext('2d');
+            const music = document.getElementById('romanticMusic');
+            let pulsePhase = 0; // Phase variable for seamless heartbeat
+            
+            function resize() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resize);
+            resize();
+
+            function drawHeart(centerX, centerY, sizeScale, offsetShift) {
+                const text = "I LOVE YOU LIQAH    ";
+                const textLen = text.length;
+                const totalCharacters = 120;
+                
+                let progress = music.duration ? (music.currentTime / music.duration) : 0;
+                let pulseAmplitude = 2.0 + (progress * 2.0);
+                const pulse = sizeScale + Math.sin(pulsePhase) * pulseAmplitude;
+                
+                // Unique color cycle for each heart - cycle speed increases with music progress
+                let colorCycleSpeed = 0.1 + (progress * 0.15);
+                const hue = 340 + Math.sin((animationOffset + offsetShift) * colorCycleSpeed) * 20;
+                ctx.font = "bold 20px Serif";
+                ctx.fillStyle = `hsl(${hue}, 100%, 65%)`;
+                ctx.shadowBlur = 20; // Enhanced glow for the trail
+                ctx.shadowColor = `hsl(${hue}, 100%, 50%)`;
+                ctx.textAlign = "center";
+                ctx.globalCompositeOperation = "lighter"; // Additive blending makes trails "glow" together
+
+                for (let i = 0; i < totalCharacters; i++) {
+                    const t = (i * 2 * Math.PI) / totalCharacters;
+                    const x = 16 * Math.pow(Math.sin(t), 3);
+                    const y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+
+                    const drawX = centerX + x * pulse;
+                    const drawY = centerY - y * pulse;
+
+                    const charIndex = Math.floor(i + animationOffset + offsetShift) % textLen;
+                    ctx.fillText(text.charAt(charIndex >= 0 ? charIndex : charIndex + textLen), drawX, drawY);
+                }
+            }
+
+            function draw() {
+                // Glowing trail effect: instead of clearing the frame, we draw a semi-transparent black overlay
+                ctx.globalCompositeOperation = "source-over";
+                ctx.fillStyle = "rgba(0, 0, 0, 0.12)";
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                let progress = music.duration ? (music.currentTime / music.duration) : 0;
+                // Make the beat noticeably faster at climax
+                let pulseFreq = 0.6 + (progress * 2.4); 
+                pulsePhase += 0.05 * pulseFreq;
+
+                const basePulse = Math.min(canvas.width, canvas.height) / 30;
+                
+                // Only 1 big heart in the middle
+                drawHeart(canvas.width / 2, canvas.height / 2, basePulse, 0);
+
+                // Speed up the text flow as music reaches climax
+                let flowSpeed = 0.2 + (progress * 0.4);
+                animationOffset += flowSpeed;
+                requestAnimationFrame(draw);
+            }
+            draw();
+        }
+
+        function spawnHearts() {
+            for(let i=0; i<40; i++) {
+                setTimeout(() => {
+                    const heart = document.createElement('div');
+                    heart.className = 'floating-heart';
+                    heart.innerHTML = '❤️';
+                    heart.style.left = Math.random() * 100 + 'vw';
+                    heart.style.animationDuration = (Math.random() * 2 + 1.5) + 's';
+                    heart.addEventListener('animationend', () => heart.remove());
+                    document.body.appendChild(heart);
+                }, i * 50);
+            }
+        }
+    </script>
+</body>
+</html>
